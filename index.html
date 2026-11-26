@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -18,7 +19,7 @@
       --color-pack: #059669;     /* 포장 (초록) */
       --bg-pack: #ecfdf5;
       
-      --color-accent: #4f46e5;   /* 수정 모드 강조 색상 */
+      --color-accent: #4f46e5;   /* 수정 모드 및 하이라이트 강조 색상 */
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif; }
@@ -133,7 +134,8 @@
 
     /* 2. 제품별 공정표 */
     .product-timeline-container { display: flex; flex-direction: column; gap: 20px; }
-    .product-lane { background: #fff; border: 1px solid var(--border-color); border-radius: 10px; padding: 16px; }
+    .product-lane { background: #fff; border: 1px solid var(--border-color); border-radius: 10px; padding: 16px; transition: all 0.4s ease; }
+    .product-lane.lane-highlight { border-color: var(--color-accent); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.22); background-color: #fafaff; }
     .lane-header { font-size: 15px; font-weight: 800; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid #e5e7eb; display: flex; align-items: center; justify-content: space-between; }
     .lane-stages { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; position: relative; }
     .lane-stages::before { content: ''; position: absolute; top: 40%; left: 25%; right: 25%; height: 2px; background: #e5e7eb; z-index: 0; }
@@ -143,11 +145,12 @@
     .stage-box.sub .stage-type-label { color: var(--color-sub); }
     .stage-box.pack .stage-type-label { color: var(--color-pack); }
     
-    .stage-item { background: #f9fafb; border-radius: 6px; padding: 8px; margin-bottom: 8px; border-left: 3px solid #d1d5db; position: relative; cursor: pointer; }
+    .stage-item { background: #f9fafb; border-radius: 6px; padding: 8px; margin-bottom: 8px; border-left: 3px solid #d1d5db; position: relative; cursor: pointer; transition: all 0.3s ease; }
     .stage-item:hover { background: #f3f4f6; }
     .stage-item.sub { border-left-color: var(--color-sub); }
     .stage-item.pack { border-left-color: var(--color-pack); }
     .stage-item.done { opacity: 0.6; }
+    .stage-item.item-highlight { background: #eef2ff; box-shadow: 0 0 0 2px var(--color-accent); transform: scale(1.01); }
     
     .s-badges { margin-bottom: 3px; padding-right: 40px; }
     .s-title { font-size: 12px; font-weight: 700; margin-bottom: 3px; padding-right: 36px; }
@@ -178,36 +181,12 @@
     .icon-btn { background: none; border: none; cursor: pointer; padding: 2px; opacity: 0.75; font-size: 14px; }
     .icon-btn:hover { opacity: 1; }
     .last-edit { font-size: 11px; color: var(--text-sub); line-height: 1.4; white-space: nowrap; }
-
-    /* 4. 다이어그램 뷰 */
-    .diagram-container { display: flex; flex-direction: column; gap: 24px; }
-    .diag-product-block { border: 1px solid var(--border-color); border-radius: 12px; padding: 20px; background: #fff; }
-    .diag-prod-title { font-size: 15px; font-weight: 800; margin-bottom: 16px; color: var(--color-accent); background: #e0e7ff; padding: 6px 14px; border-radius: 20px; display: inline-block; }
-    
-    .diag-flow { display: flex; align-items: stretch; justify-content: center; gap: 15px; flex-wrap: wrap; }
-    .diag-box { width: 265px; border-radius: 10px; padding: 14px; border: 2px solid; background: #fff; display: flex; flex-direction: column; gap: 6px; }
-    .diag-box.sub { background: var(--bg-sub); border-color: var(--color-sub); }
-    .diag-box.pack { background: var(--bg-pack); border-color: var(--color-pack); }
-    
-    .diag-type { font-size: 11px; font-weight: 800; }
-    .diag-box.sub .diag-type { color: var(--color-sub); }
-    .diag-box.pack .diag-type { color: var(--color-pack); }
-
-    .diag-item-card { background: #fff; padding: 8px; border-radius: 6px; border: 1px solid rgba(0,0,0,0.08); font-size: 11px; }
-    .diag-item-card + .diag-item-card { margin-top: 6px; }
-    .diag-title { font-weight: 700; color: #111; margin-top: 2px; margin-bottom: 3px; }
-    .diag-date { color: var(--text-sub); font-size: 10px; margin-top: 3px; }
-    .diag-empty { font-size: 11px; color: #9ca3af; font-style: italic; text-align: center; padding: 15px 0; }
-
-    .arrow { font-size: 24px; color: #d1d5db; display: flex; align-items: center; justify-content: center; }
     
     @media (max-width: 1360px) {
       .form-grid { grid-template-columns: repeat(3, 1fr); }
     }
     @media (max-width: 768px) {
       .form-grid { grid-template-columns: 1fr; }
-      .diag-flow { flex-direction: column; align-items: center; }
-      .arrow { transform: rotate(90deg); }
       .lane-stages { grid-template-columns: 1fr; gap: 10px; }
       .lane-stages::before { display: none; }
     }
@@ -310,14 +289,13 @@
   <!-- 툴바 & 필터 -->
   <div class="toolbar">
     <div class="view-tabs">
-      <button class="tab-btn active" onclick="switchView('calendar', this)">📅 달력</button>
-      <button class="tab-btn" onclick="switchView('timeline', this)">📦 공정표</button>
-      <button class="tab-btn" onclick="switchView('diagram', this)">📊 다이어그램</button>
-      <button class="tab-btn" onclick="switchView('list', this)">📋 리스트</button>
+      <button class="tab-btn active" id="tab-calendar" onclick="switchView('calendar', this)">📅 달력</button>
+      <button class="tab-btn" id="tab-timeline" onclick="switchView('timeline', this)">📦 공정표</button>
+      <button class="tab-btn" id="tab-list" onclick="switchView('list', this)">📋 리스트</button>
     </div>
 
     <div class="filters">
-      <button class="filter-btn active" onclick="setFilter('all', this)">전체</button>
+      <button class="filter-btn active" id="filter-all" onclick="setFilter('all', this)">전체</button>
       <button class="filter-btn" onclick="setFilter('sub', this)">부자재 전체</button>
       <button class="filter-btn" onclick="setFilter('sub:케이스', this)">케이스</button>
       <button class="filter-btn" onclick="setFilter('sub:카드', this)">카드</button>
@@ -348,11 +326,6 @@
   <!-- 공정표 뷰 -->
   <div id="view-timeline" class="view-panel panel-card">
     <div class="product-timeline-container" id="timeline-content"></div>
-  </div>
-
-  <!-- 다이어그램 뷰 -->
-  <div id="view-diagram" class="view-panel panel-card">
-    <div class="diagram-container" id="diagram-content"></div>
   </div>
 
   <!-- 리스트 뷰 -->
@@ -716,7 +689,6 @@
     updateDatalists();
     renderCalendar();
     renderTimeline();
-    renderDiagram();
     renderList();
   }
 
@@ -733,7 +705,12 @@
   function switchView(viewName, btnElement) {
     currentView = viewName;
     document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-    btnElement.classList.add('active');
+    if (btnElement) {
+      btnElement.classList.add('active');
+    } else {
+      const targetTab = document.getElementById('tab-' + viewName);
+      if (targetTab) targetTab.classList.add('active');
+    }
     document.querySelectorAll('.view-panel').forEach(panel => panel.classList.remove('active'));
     document.getElementById('view-' + viewName).classList.add('active');
   }
@@ -741,18 +718,65 @@
   function setFilter(filterKey, btnElement) {
     currentFilter = filterKey;
     document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
-    btnElement.classList.add('active');
+    if (btnElement) btnElement.classList.add('active');
     renderAll();
   }
 
+  /* ---------------- 달력에서 클릭 시 공정표의 해당 제품으로 바로 이동 ---------------- */
+  function goToProductInTimeline(scheduleId) {
+    const item = schedules.find(s => s.id === scheduleId);
+    if (!item) return;
+
+    // 현재 필터에서 클릭한 항목이 가려져 있으면 전체 필터로 전환하여 공정표에 노출되도록 함
+    if (!matchFilter(item)) {
+      currentFilter = 'all';
+      document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+      const allBtn = document.getElementById('filter-all');
+      if (allBtn) allBtn.classList.add('active');
+      renderAll();
+    }
+
+    // 공정표 탭으로 전환
+    switchView('timeline', document.getElementById('tab-timeline'));
+
+    // DOM 렌더링 직후 해당 제품 레인으로 스크롤 및 하이라이트 효과
+    requestAnimationFrame(() => {
+      const lanes = document.querySelectorAll('.product-lane');
+      let targetLane = null;
+      lanes.forEach(lane => {
+        if (lane.dataset.product === item.product) {
+          targetLane = lane;
+        }
+      });
+
+      if (targetLane) {
+        targetLane.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        targetLane.classList.remove('lane-highlight');
+        void targetLane.offsetWidth;
+        targetLane.classList.add('lane-highlight');
+
+        const targetStageItem = targetLane.querySelector(`.stage-item[data-id="${CSS.escape(scheduleId)}"]`);
+        if (targetStageItem) {
+          targetStageItem.classList.remove('item-highlight');
+          void targetStageItem.offsetWidth;
+          targetStageItem.classList.add('item-highlight');
+        }
+
+        setTimeout(() => {
+          targetLane.classList.remove('lane-highlight');
+          if (targetStageItem) targetStageItem.classList.remove('item-highlight');
+        }, 2400);
+      }
+    });
+  }
+
   /* ---------------- 엑셀(CSV) 내보내기 ---------------- */
-  // 비고란에서 수량(숫자)과 단위 분리 파싱
   function parseQtyAndUnit(noteStr) {
     if (!noteStr) return { qty: '', unit: '' };
     const match = noteStr.match(/([\d,]+(?:\.\d+)?)\s*([가-힣a-zA-Z%]*)/);
     if (match) {
       return {
-        qty: match[1].replace(/,/g, ''), // 엑셀에서 바로 합계 계산 가능하도록 콤마 제거한 순수 숫자
+        qty: match[1].replace(/,/g, ''),
         unit: match[2] || ''
       };
     }
@@ -862,9 +886,12 @@
         const cats = getItemCats(ev);
         const subText = cats.length ? `[${cats.join('·')}] ` : '';
         const vendorText = ev.vendor ? `(${ev.vendor}) ` : '';
-        evDiv.title = `[${ev.product}] ${subText}${vendorText}${ev.title} (${ev.note || ''})`;
+        evDiv.title = `[클릭 시 공정표에서 보기] [${ev.product}] ${subText}${vendorText}${ev.title} (${ev.note || ''})`;
         evDiv.innerHTML = `<strong>${esc(ev.product)}</strong><br>${esc(subText)}${esc(vendorText)}${esc(ev.title)}`;
-        evDiv.onclick = (e) => { e.stopPropagation(); loadScheduleForEdit(ev.id); };
+        evDiv.onclick = (e) => {
+          e.stopPropagation();
+          goToProductInTimeline(ev.id);
+        };
         cellDiv.appendChild(evDiv);
       });
 
@@ -914,6 +941,7 @@
 
       const laneDiv = document.createElement('div');
       laneDiv.className = 'product-lane';
+      laneDiv.dataset.product = prodName;
       laneDiv.innerHTML = `<div class="lane-header"><span>📦 ${esc(prodName)}</span></div>`;
       
       const stagesGrid = document.createElement('div');
@@ -936,7 +964,7 @@
             const vendorHtml = item.vendor ? `<span class="vendor-badge">🏢 ${esc(item.vendor)}</span>` : '';
             
             stageContent += `
-              <div class="stage-item ${item.type} ${item.status === '완료' ? 'done' : ''}" onclick="loadScheduleForEdit('${item.id}')">
+              <div class="stage-item ${item.type} ${item.status === '완료' ? 'done' : ''}" data-id="${esc(item.id)}" onclick="loadScheduleForEdit('${item.id}')">
                 ${subCatHtml ? `<div class="s-badges">${subCatHtml}</div>` : ''}
                 <div class="s-title">${esc(item.title)}</div>
                 ${vendorHtml ? `<div class="s-meta">${vendorHtml}</div>` : ''}
@@ -958,77 +986,7 @@
     });
   }
 
-  /* ---------------- 3. 다이어그램 뷰 ---------------- */
-  function renderDiagram() {
-      const container = document.getElementById('diagram-content');
-      container.innerHTML = '';
-
-      const products = [...new Set(schedules.map(s => s.product))].sort();
-
-      if(products.length === 0) {
-          container.innerHTML = '<div class="empty-stage">등록된 일정이 없습니다.</div>';
-          return;
-      }
-
-      products.forEach(prod => {
-          const prodItems = schedules.filter(s => s.product === prod && matchFilter(s));
-          if (prodItems.length === 0) return;
-          
-          const subItems = prodItems.filter(s => s.type === 'sub').sort((a, b) => new Date(a.start) - new Date(b.start));
-          const packItems = prodItems.filter(s => s.type === 'pack').sort((a, b) => new Date(a.start) - new Date(b.start));
-
-          const block = document.createElement('div');
-          block.className = 'diag-product-block';
-          block.innerHTML = `<div class="diag-prod-title">${esc(prod)}</div>`;
-
-          const flowDiv = document.createElement('div');
-          flowDiv.className = 'diag-flow';
-
-          const stages = [
-              { key: 'sub', label: '1. 부자재 입고 (반제품 포함)', items: subItems },
-              { key: 'pack', label: '2. 포장 / 생산', items: packItems }
-          ];
-
-          stages.forEach((stage, index) => {
-              const stageBox = document.createElement('div');
-              stageBox.className = `diag-box ${stage.key}`;
-              
-              let boxHtml = `<div class="diag-type">${stage.label}</div>`;
-
-              if (stage.items.length > 0) {
-                  stage.items.forEach(item => {
-                      const subCatHtml = renderSubCatBadges(item);
-                      const vendorStr = item.vendor ? `<div style="margin-top:3px;"><span class="vendor-badge">🏢 ${esc(item.vendor)}</span></div>` : '';
-                      boxHtml += `
-                          <div class="diag-item-card">
-                              ${subCatHtml ? `<div>${subCatHtml}</div>` : ''}
-                              <div class="diag-title">${esc(item.title)}</div>
-                              ${vendorStr}
-                              <div class="diag-date">📅 ${esc(item.start)} ~ ${esc(item.end)}</div>
-                          </div>
-                      `;
-                  });
-              } else {
-                  boxHtml += `<div class="diag-empty">미등록</div>`;
-              }
-
-              stageBox.innerHTML = boxHtml;
-              flowDiv.appendChild(stageBox);
-
-              if (index < stages.length - 1) {
-                  const arrow = document.createElement('div');
-                  arrow.className = 'arrow';
-                  arrow.innerHTML = '&#10132;';
-                  flowDiv.appendChild(arrow);
-              }
-          });
-
-          block.appendChild(flowDiv);
-          container.appendChild(block);
-      });
-  }
-
-  /* ---------------- 4. 리스트 뷰 ---------------- */
+  /* ---------------- 3. 리스트 뷰 ---------------- */
   function renderList() {
     const tbody = document.getElementById('list-content');
     tbody.innerHTML = '';
@@ -1210,7 +1168,7 @@
   Object.assign(window, {
     toggleSubInputs, syncPillStyles, handleFormSubmit, cancelEdit,
     switchView, setFilter, moveMonth, exportToExcelCSV,
-    loadScheduleForEdit, toggleReceiveStatus, updateStatusInline, deleteSchedule,
+    goToProductInTimeline, loadScheduleForEdit, toggleReceiveStatus, updateStatusInline, deleteSchedule,
     migrateLocalData, doLogout
   });
 
