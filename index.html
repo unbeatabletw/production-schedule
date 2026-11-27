@@ -492,7 +492,7 @@
     .cal-event.pack { background: var(--bg-pack); color: var(--color-pack); border-left-color: var(--color-pack); }
     .cal-event.done { opacity: 0.55; text-decoration: line-through; }
 
-    /* 2. 제품별 공정표 */
+    /* 2. 회사별 공정표 */
     .product-timeline-container { display: flex; flex-direction: column; gap: 20px; }
     .product-lane {
       background: #fff;
@@ -756,8 +756,8 @@
     <input type="hidden" id="edit-id">
     <div class="form-grid">
       <div class="form-group">
-        <label for="product">제품명 (그룹)</label>
-        <input type="text" id="product" list="product-list" placeholder="예: 더블 크림 50ml" required>
+        <label for="product">회사명</label>
+        <input type="text" id="product" list="product-list" placeholder="예: 한미양행" required>
         <datalist id="product-list"></datalist>
       </div>
       <div class="form-group">
@@ -788,8 +788,8 @@
         <datalist id="vendor-list"></datalist>
       </div>
       <div class="form-group">
-        <label for="title">세부 품목/작업명</label>
-        <input type="text" id="title" placeholder="예: 단상자 및 트레이 입고" required>
+        <label for="title">제품이름</label>
+        <input type="text" id="title" placeholder="예: 올리브오일" required>
       </div>
       <div class="form-group">
         <label for="startDate">시작일</label>
@@ -856,10 +856,10 @@
         <thead>
           <tr>
             <th style="width: 95px;">입고여부</th>
-            <th>제품명</th>
+            <th>회사명</th>
             <th>구분 / 세부 분류</th>
             <th>협력사</th>
-            <th>세부 품목 / 작업명</th>
+            <th>제품이름</th>
             <th>일정 기간</th>
             <th>수량 / 비고</th>
             <th>상태</th>
@@ -1211,8 +1211,8 @@
   }
 
   function updateDatalists() {
-    const products = [...new Set(schedules.map(s => s.product).filter(Boolean))].sort();
-    $('product-list').innerHTML = products.map(p => `<option value="${esc(p)}">`).join('');
+    const companies = [...new Set(schedules.map(s => s.product).filter(Boolean))].sort();
+    $('product-list').innerHTML = companies.map(c => `<option value="${esc(c)}">`).join('');
 
     const vendors = [...new Set(schedules.map(s => s.vendor).filter(Boolean))].sort();
     $('vendor-list').innerHTML = vendors.map(v => `<option value="${esc(v)}">`).join('');
@@ -1268,7 +1268,7 @@
       return;
     }
 
-    const headers = ['입고/완료여부', '제품명', '구분', '부자재종류', '포장장소', '협력사', '세부품목/작업명', '시작일', '종료일', '수량(숫자)', '단위', '원본비고', '진행상태'];
+    const headers = ['입고/완료여부', '회사명', '구분', '부자재종류', '포장장소', '협력사', '제품이름', '시작일', '종료일', '수량(숫자)', '단위', '원본비고', '진행상태'];
     const escapeCSV = val => {
       const str = String(val ?? '');
       return /[,"\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
@@ -1377,31 +1377,31 @@
     renderCalendar();
   }
 
-  /* ---------------- 2. 제품별 공정표 ---------------- */
+  /* ---------------- 2. 회사별 공정표 ---------------- */
   function renderTimeline() {
     const container = $('timeline-content');
     container.innerHTML = '';
 
-    const products = [...new Set(schedules.map(s => s.product).filter(Boolean))].sort();
-    if (!products.length) {
+    const companies = [...new Set(schedules.map(s => s.product).filter(Boolean))].sort();
+    if (!companies.length) {
       container.innerHTML = '<div class="empty-stage">등록된 일정이 없습니다.</div>';
       return;
     }
 
     let renderedCount = 0;
 
-    products.forEach(prodName => {
-      const prodSchedules = schedules.filter(s => s.product === prodName && matchFilter(s));
-      if (!prodSchedules.length) return;
+    companies.forEach(companyName => {
+      const companySchedules = schedules.filter(s => s.product === companyName && matchFilter(s));
+      if (!companySchedules.length) return;
       renderedCount++;
 
-      const subItems = prodSchedules.filter(s => s.type === 'sub').sort(sortByStartDate);
-      const packItems = prodSchedules.filter(s => s.type === 'pack').sort(sortByStartDate);
+      const subItems = companySchedules.filter(s => s.type === 'sub').sort(sortByStartDate);
+      const packItems = companySchedules.filter(s => s.type === 'pack').sort(sortByStartDate);
 
       const laneDiv = document.createElement('div');
       laneDiv.className = 'product-lane';
-      laneDiv.dataset.product = prodName;
-      laneDiv.innerHTML = `<div class="lane-header"><span>📦 ${esc(prodName)}</span></div>`;
+      laneDiv.dataset.product = companyName;
+      laneDiv.innerHTML = `<div class="lane-header"><span>🏢 ${esc(companyName)}</span></div>`;
 
       const stagesGrid = document.createElement('div');
       stagesGrid.className = 'lane-stages';
@@ -1417,7 +1417,7 @@
         if (conf.items.length) {
           html += conf.items.map(item => {
             const subCatHtml = renderSubCatBadges(item);
-            const vendorHtml = item.vendor ? `<span class="vendor-badge">🏢 ${esc(item.vendor)}</span>` : '';
+            const vendorHtml = item.vendor ? `<span class="vendor-badge">🏭 ${esc(item.vendor)}</span>` : '';
             return `
               <div class="stage-item ${esc(item.type)} ${item.status === '완료' ? 'done' : ''}" data-id="${esc(item.id)}">
                 ${subCatHtml ? `<div class="s-badges">${subCatHtml}</div>` : ''}
@@ -1456,7 +1456,7 @@
     sorted.forEach(item => {
       const isDone = item.status === '완료';
       const subCatBadges = renderSubCatBadges(item);
-      const vendorDisplay = item.vendor ? `<span class="vendor-badge">🏢 ${esc(item.vendor)}</span>` : '-';
+      const vendorDisplay = item.vendor ? `<span class="vendor-badge">🏭 ${esc(item.vendor)}</span>` : '-';
       const checkLabel = item.type === 'pack' ? (isDone ? '완료' : '미완료') : (isDone ? '입고완료' : '미입고');
 
       const tr = document.createElement('tr');
@@ -1526,7 +1526,7 @@
     const end = $('endDate').value;
 
     if (!product || !title || !start || !end) {
-      alert('제품명, 품목명, 시작일, 종료일을 모두 입력해주세요.');
+      alert('회사명, 제품이름, 시작일, 종료일을 모두 입력해주세요.');
       return false;
     }
     if (type === 'sub' && !document.querySelectorAll('input[name="subCat"]:checked').length) {
